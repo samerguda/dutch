@@ -31,11 +31,29 @@
     margin-bottom: 15px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.15);
     transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
   }
   .card:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 22px rgba(0,0,0,0.25);
   }
+  .num {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(30,60,114,0.4);
+  }
+  .content { flex: 1; min-width: 0; }
   .dutch {
     font-size: 1.15rem;
     font-weight: 700;
@@ -67,39 +85,11 @@
     font-family: inherit;
   }
   button:active { transform: scale(0.96); }
-  .copy-btn {
-    background: #e8f0fe;
-    color: #1a56db;
-  }
-  .copy-btn:hover { background: #d2e3fc; }
   .yt-btn {
     background: #ffe6e6;
     color: #cc0000;
   }
   .yt-btn:hover { background: #ffd0d0; }
-  .copy-btn.copied {
-    background: #d1fae5;
-    color: #047857;
-  }
-  .toast {
-    position: fixed;
-    bottom: 30px;
-    left: 50%;
-    transform: translateX(-50%) translateY(100px);
-    background: #111;
-    color: #fff;
-    padding: 12px 24px;
-    border-radius: 30px;
-    font-size: 0.95rem;
-    opacity: 0;
-    transition: all 0.35s ease;
-    z-index: 999;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
-  }
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
 </style>
 </head>
 <body>
@@ -107,7 +97,6 @@
   <h1>📘 Zo Gezegd 1.1 – Breakthrough (A1)</h1>
   <div id="list"></div>
 </div>
-<div class="toast" id="toast">✅ تم النسخ!</div>
 
 <script>
   const data = [
@@ -126,46 +115,6 @@
   ];
 
   const list = document.getElementById('list');
-  const toast = document.getElementById('toast');
-  let toastTimer;
-
-  function showToast(msg) {
-    toast.textContent = msg;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
-  }
-
-  function copyText(text, btn) {
-    const done = () => {
-      const original = btn.innerHTML;
-      btn.innerHTML = '✅ تم النسخ';
-      btn.classList.add('copied');
-      showToast('✅ تم نسخ: ' + text);
-      setTimeout(() => {
-        btn.innerHTML = original;
-        btn.classList.remove('copied');
-      }, 1500);
-    };
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
-    } else {
-      fallbackCopy(text, done);
-    }
-  }
-
-  function fallbackCopy(text, done) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); done(); }
-    catch (e) { showToast('❌ فشل النسخ'); }
-    document.body.removeChild(ta);
-  }
 
   function searchYouTube(query) {
     const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
@@ -175,6 +124,15 @@
   data.forEach((item, i) => {
     const card = document.createElement('div');
     card.className = 'card';
+
+    // رقم العنوان
+    const num = document.createElement('div');
+    num.className = 'num';
+    num.textContent = i + 1;
+
+    // محتوى البطاقة
+    const content = document.createElement('div');
+    content.className = 'content';
 
     const nl = document.createElement('div');
     nl.className = 'dutch';
@@ -187,22 +145,19 @@
     const buttons = document.createElement('div');
     buttons.className = 'buttons';
 
-    const copyBtn = document.createElement('button');
-    copyBtn.className = 'copy-btn';
-    copyBtn.innerHTML = '📋 نسخ العنوان';
-    copyBtn.addEventListener('click', () => copyText(item.nl + ' — ' + item.ar, copyBtn));
-
     const ytBtn = document.createElement('button');
     ytBtn.className = 'yt-btn';
     ytBtn.innerHTML = '▶️ بحث في يوتيوب';
     ytBtn.addEventListener('click', () => searchYouTube(item.nl));
 
-    buttons.appendChild(copyBtn);
     buttons.appendChild(ytBtn);
 
-    card.appendChild(nl);
-    card.appendChild(ar);
-    card.appendChild(buttons);
+    content.appendChild(nl);
+    content.appendChild(ar);
+    content.appendChild(buttons);
+
+    card.appendChild(num);
+    card.appendChild(content);
     list.appendChild(card);
   });
 </script>
