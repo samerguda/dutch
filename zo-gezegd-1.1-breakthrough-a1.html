@@ -64,32 +64,7 @@
   .arabic {
     font-size: 1.05rem;
     color: #444;
-    margin-bottom: 12px;
   }
-  .buttons {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  button {
-    border: none;
-    border-radius: 8px;
-    padding: 8px 16px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: inherit;
-  }
-  button:active { transform: scale(0.96); }
-  .yt-btn {
-    background: #ffe6e6;
-    color: #cc0000;
-  }
-  .yt-btn:hover { background: #ffd0d0; }
 </style>
 </head>
 <body>
@@ -116,11 +91,6 @@
 
   const list = document.getElementById('list');
 
-  function searchYouTube(query) {
-    const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
-    window.open(url, '_blank');
-  }
-
   data.forEach((item, i) => {
     const card = document.createElement('div');
     card.className = 'card';
@@ -142,19 +112,8 @@
     ar.className = 'arabic';
     ar.textContent = item.ar;
 
-    const buttons = document.createElement('div');
-    buttons.className = 'buttons';
-
-    const ytBtn = document.createElement('button');
-    ytBtn.className = 'yt-btn';
-    ytBtn.innerHTML = '▶️ بحث في يوتيوب';
-    ytBtn.addEventListener('click', () => searchYouTube(item.nl));
-
-    buttons.appendChild(ytBtn);
-
     content.appendChild(nl);
     content.appendChild(ar);
-    content.appendChild(buttons);
 
     card.appendChild(num);
     card.appendChild(content);
