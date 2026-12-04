@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zo Gezegd 1.1 – Breakthrough (A1)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #222;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  h1 {
+    text-align: center;
+    color: #fff;
+    margin-bottom: 25px;
+    font-size: 1.8rem;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+  }
+  .dutch {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #1e3c72;
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+  .arabic {
+    font-size: 1.05rem;
+    color: #444;
+    margin-bottom: 12px;
+  }
+  .buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+  button:active { transform: scale(0.96); }
+  .copy-btn {
+    background: #e8f0fe;
+    color: #1a56db;
+  }
+  .copy-btn:hover { background: #d2e3fc; }
+  .yt-btn {
+    background: #ffe6e6;
+    color: #cc0000;
+  }
+  .yt-btn:hover { background: #ffd0d0; }
+  .copy-btn.copied {
+    background: #d1fae5;
+    color: #047857;
+  }
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #111;
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 0.95rem;
+    opacity: 0;
+    transition: all 0.35s ease;
+    z-index: 999;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📘 Zo Gezegd 1.1 – Breakthrough (A1)</h1>
+  <div id="list"></div>
+</div>
+<div class="toast" id="toast">✅ تم النسخ!</div>
+
+<script>
+  const data = [
+    { nl: "WIE BEN JIJ?", ar: "من أنت؟" },
+    { nl: "WIE IS DAT?", ar: "من هذا؟ / من هذه؟" },
+    { nl: "HOEVEEL?", ar: "كم؟" },
+    { nl: "HOE LAAT IS HET?", ar: "كم الساعة؟" },
+    { nl: "WANNEER VERJAAR JIJ?", ar: "متى عيد ميلادك؟" },
+    { nl: "WANNEER IS DE WINKEL OPEN?", ar: "متى يكون المتجر مفتوحاً؟" },
+    { nl: "KUNT U DIT FORMULIER INVULLEN?", ar: "هل يمكنك تعبئة هذه الاستمارة؟" },
+    { nl: "WAT DOE JIJ OP EEN DAG?", ar: "ماذا تفعل في اليوم؟ (روتينك اليومي)" },
+    { nl: "GA JE MEE?", ar: "هل ستأتي معي؟ / هل تذهب معي؟" },
+    { nl: "WAT SCHEELT ER?", ar: "ما الأمر؟ / ممَّ تشكو؟" },
+    { nl: "EET JIJ GEZOND?", ar: "هل تأكل طعاماً صحياً؟" },
+    { nl: "WAT ETEN WE VANDAAG?", ar: "ماذا سنأكل اليوم؟" }
+  ];
+
+  const list = document.getElementById('list');
+  const toast = document.getElementById('toast');
+  let toastTimer;
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  function copyText(text, btn) {
+    const done = () => {
+      const original = btn.innerHTML;
+      btn.innerHTML = '✅ تم النسخ';
+      btn.classList.add('copied');
+      showToast('✅ تم نسخ: ' + text);
+      setTimeout(() => {
+        btn.innerHTML = original;
+        btn.classList.remove('copied');
+      }, 1500);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, done) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); }
+    catch (e) { showToast('❌ فشل النسخ'); }
+    document.body.removeChild(ta);
+  }
+
+  function searchYouTube(query) {
+    const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
+    window.open(url, '_blank');
+  }
+
+  data.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const nl = document.createElement('div');
+    nl.className = 'dutch';
+    nl.textContent = item.nl;
+
+    const ar = document.createElement('div');
+    ar.className = 'arabic';
+    ar.textContent = item.ar;
+
+    const buttons = document.createElement('div');
+    buttons.className = 'buttons';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'copy-btn';
+    copyBtn.innerHTML = '📋 نسخ العنوان';
+    copyBtn.addEventListener('click', () => copyText(item.nl + ' — ' + item.ar, copyBtn));
+
+    const ytBtn = document.createElement('button');
+    ytBtn.className = 'yt-btn';
+    ytBtn.innerHTML = '▶️ بحث في يوتيوب';
+    ytBtn.addEventListener('click', () => searchYouTube(item.nl));
+
+    buttons.appendChild(copyBtn);
+    buttons.appendChild(ytBtn);
+
+    card.appendChild(nl);
+    card.appendChild(ar);
+    card.appendChild(buttons);
+    list.appendChild(card);
+  });
+</script>
+</body>
+</html>
